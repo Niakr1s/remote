@@ -14,15 +14,24 @@ A zero-compile, lightweight Python 2.5 web remote that runs directly on a jailbr
 
 ## Installing
 
-### Connect to your iPhone over SSH (replace `<IPHONE_IP>` with your device's local IP address):
-
+### Set your IPHONE_IP env variable
 ```bash
-ssh -oHostKeyAlgorithms=+ssh-rsa -oPubkeyAcceptedAlgorithms=+ssh-rsa root@<IPHONE_IP>
+export IPHONE_IP=your.iphone.ip
 ```
 
-From now on the commands will for inside iphone.
+### Cloning this repo on your host pc and copy the directory to iphone
+```bash
+git clone https://github.com/Niakr1s/remote /tmp/remote
+scp -O -r -oHostKeyAlgorithms=+ssh-rsa -oPubkeyAcceptedAlgorithms=+ssh-rsa /tmp/remote mobile@"$IPHONE_IP":/var/mobile/remote
+```
 
-### Install needed packages
+### Connect to your iPhone over SSH as root
+
+```bash
+ssh -oHostKeyAlgorithms=+ssh-rsa -oPubkeyAcceptedAlgorithms=+ssh-rsa root@"$IPHONE_IP"
+```
+
+### Install needed packages into iphone
 
 ```bash
 # preparing the system and cloning the repo
@@ -30,15 +39,12 @@ apt-get update
 apt-get install libactivator python git
 ```
 
-### Cloning this repo and installing the daemon
+### Install the daemon into iphone
 ```bash
-git clone <this repo> /var/mobile/remote
-cd /var/mobile/remote
-
-# enabling autostart this daemon
-cp ./com.user.remote.plist /Library/LaunchDaemons/
+cp /var/mobile/remote/com.user.remote.plist /Library/LaunchDaemons/
 chown root:wheel /Library/LaunchDaemons/com.user.remote.plist
 chmod 644 /Library/LaunchDaemons/com.user.remote.plist
+launchctl unload /Library/LaunchDaemons/com.user.remote.plist
 launchctl load /Library/LaunchDaemons/com.user.remote.plist
 ```
 
